@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TikTok – KI in 45 Sekunden</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .box{background:#f3f4f6;border-radius:10px;padding:14px;margin:12px 0;white-space:pre-wrap;word-break:break-word}
+  button{font-size:1rem;padding:10px 16px;border-radius:8px;border:0;background:#111;color:#fff;cursor:pointer}
+  .ok{color:#0a7d32;font-weight:bold;margin-left:8px}
+</style>
+</head>
+<body>
+<h1>TikTok – KI in 45 Sekunden</h1>
+
+<section id="code-box" hidden>
+  <h2>Anmeldung erfolgreich</h2>
+  <p>Kopiere diesen Code und füge ihn auf GitHub beim Workflow „TikTok verbinden“ ein. Er gilt nur wenige Minuten.</p>
+  <div class="box" id="code"></div>
+  <button type="button" data-copy="code">Code kopieren</button>
+</section>
+
+<section id="error-box" hidden>
+  <h2>Anmeldung abgebrochen</h2>
+  <p id="error"></p>
+</section>
+
+<h2>Texte für deine TikTok-Entwürfe</h2>
+<p>Öffne in der TikTok-App den neuen Entwurf, kopiere hier den passenden Text und füge ihn als Beschreibung ein. Schalte unter „Weitere Optionen“ den Schalter „KI-generierte Inhalte“ ein und tippe auf „Posten“.</p>
+<div id="texts"><p>Lade …</p></div>
+
+<footer><a href="../index.html">Startseite</a> · <a href="../datenschutz.html">Datenschutz</a> · <a href="../nutzungsbedingungen.html">Nutzungsbedingungen</a></footer>
+
+<script>
+  function copy(text, button) {
+    navigator.clipboard.writeText(text).then(function () {
+      var done = document.createElement('span');
+      done.className = 'ok';
+      done.textContent = 'Kopiert!';
+      button.after(done);
+      setTimeout(function () { done.remove(); }, 2000);
+    });
+  }
+  var params = new URLSearchParams(location.search);
+  if (params.get('code')) {
+    document.getElementById('code-box').hidden = false;
+    document.getElementById('code').textContent = params.get('code');
+  } else if (params.get('error')) {
+    document.getElementById('error-box').hidden = false;
+    document.getElementById('error').textContent = params.get('error_description') || params.get('error');
+  }
+  document.querySelector('[data-copy="code"]').addEventListener('click', function (e) {
+    copy(document.getElementById('code').textContent, e.target);
+  });
+  fetch('texte.json?' + Date.now()).then(function (r) { return r.json(); }).then(function (list) {
+    var box = document.getElementById('texts');
+    box.textContent = '';
+    if (!list.length) { box.textContent = 'Noch keine Videos.'; return; }
+    list.forEach(function (item) {
+      var h = document.createElement('h3');
+      h.textContent = item.titel + ' (' + new Date(item.datum).toLocaleString('de-AT', {dateStyle: 'short', timeStyle: 'short'}) + ')';
+      var t = document.createElement('div');
+      t.className = 'box';
+      t.textContent = item.text;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'Text kopieren';
+      b.addEventListener('click', function () { copy(item.text, b); });
+      box.append(h, t, b);
+    });
+  }).catch(function () { document.getElementById('texts').textContent = 'Texte konnten nicht geladen werden.'; });
+</script>
+</body>
+</html>
